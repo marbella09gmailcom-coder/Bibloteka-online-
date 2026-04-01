@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Biblioteka Online</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#eef1f5;
+}
+
+header {
+  background:#2c3e50;
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+input {
+  margin-top:10px;
+  padding:10px;
+  width:60%;
+  border-radius:10px;
+  border:none;
+}
+
+.container {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.book {
+  background:white;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.book:hover {
+  transform:scale(1.05);
+}
+
+.book img {
+  width:100%;
+  height:260px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+.detail {
+  display:none;
+  text-align:center;
+  padding:30px;
+}
+
+.detail img {
+  width:250px;
+}
+
+button {
+  padding:10px 20px;
+  margin-top:20px;
+  border:none;
+  background:#2c3e50;
+  color:white;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📚 Biblioteka Online</h1>
+<input type="text" id="search" placeholder="Kërko libër..." onkeyup="searchBooks()">
+</header>
+
+<div id="books" class="container"></div>
+
+<div id="detail" class="detail">
+<img id="dImg">
+<h2 id="dTitle"></h2>
+<p id="dAuthor"></p>
+<p id="dDesc"></p>
+<button onclick="goBack()">Kthehu</button>
+</div>
+
+<script>
+
+// 📚 DATABASE
+const books = [
+{title:"Harry Potter",author:"J.K. Rowling",img:"https://covers.openlibrary.org/b/id/7984916-L.jpg",desc:"Një histori magjike për një djalë magjistar."},
+{title:"Romeo dhe Zhulieta",author:"Shakespeare",img:"https://covers.openlibrary.org/b/id/8231996-L.jpg",desc:"Dashuri tragjike klasike."},
+{title:"1984",author:"George Orwell",img:"https://covers.openlibrary.org/b/id/7222246-L.jpg",desc:"Botë dystopike."},
+{title:"Don Kishoti",author:"Cervantes",img:"https://covers.openlibrary.org/b/id/8231856-L.jpg",desc:"Aventura kalorësi."},
+{title:"Krim dhe Ndëshkim",author:"Dostoevsky",img:"https://covers.openlibrary.org/b/id/8235116-L.jpg",desc:"Faji dhe ndërgjegjja."},
+{title:"Metamorfoza",author:"Kafka",img:"https://covers.openlibrary.org/b/id/8235081-L.jpg",desc:"Transformim i çuditshëm."},
+{title:"Iliada",author:"Homeri",img:"https://covers.openlibrary.org/b/id/8232001-L.jpg",desc:"Lufta e Trojës."},
+{title:"Odisea",author:"Homeri",img:"https://covers.openlibrary.org/b/id/8232002-L.jpg",desc:"Udhëtimi i Odiseut."},
+{title:"Alkimisti",author:"Paulo Coelho",img:"https://covers.openlibrary.org/b/id/8235117-L.jpg",desc:"Ndjekja e ëndrrave."},
+{title:"Hirushja",author:"Perrault",img:"https://covers.openlibrary.org/b/id/8231851-L.jpg",desc:"Përrallë klasike."},
+{title:"Hamleti",author:"Shakespeare",img:"https://covers.openlibrary.org/b/id/8231997-L.jpg",desc:"Drama e Hamletit."},
+{title:"Fausti",author:"Goethe",img:"https://covers.openlibrary.org/b/id/8235118-L.jpg",desc:"Marrëveshje me djallin."},
+{title:"Anna Karenina",author:"Tolstoi",img:"https://covers.openlibrary.org/b/id/8235119-L.jpg",desc:"Dashuri tragjike."},
+{title:"Lufta dhe Paqja",author:"Tolstoi",img:"https://covers.openlibrary.org/b/id/8235120-L.jpg",desc:"Roman epik."},
+{title:"Madame Bovary",author:"Flaubert",img:"https://covers.openlibrary.org/b/id/8235121-L.jpg",desc:"Jetë dhe zhgënjim."},
+{title:"Shkëlqimi",author:"Stephen King",img:"https://covers.openlibrary.org/b/id/8235122-L.jpg",desc:"Horror psikologjik."},
+{title:"IT",author:"Stephen King",img:"https://covers.openlibrary.org/b/id/8235123-L.jpg",desc:"Frikë dhe mister."},
+{title:"Dune",author:"Frank Herbert",img:"https://covers.openlibrary.org/b/id/8101356-L.jpg",desc:"Fantashkencë epike."},
+{title:"Lord of the Rings",author:"Tolkien",img:"https://covers.openlibrary.org/b/id/8235040-L.jpg",desc:"Aventurë epike."},
+{title:"Hobiti",author:"Tolkien",img:"https://covers.openlibrary.org/b/id/6979861-L.jpg",desc:"Udhëtim fantastik."},
+{title:"Dracula",author:"Bram Stoker",img:"https://covers.openlibrary.org/b/id/8235124-L.jpg",desc:"Vampiri legjendar."},
+{title:"Frankenstein",author:"Mary Shelley",img:"https://covers.openlibrary.org/b/id/8235125-L.jpg",desc:"Përbindëshi i famshëm."},
+{title:"Tre Musketerët",author:"Dumas",img:"https://covers.openlibrary.org/b/id/8235126-L.jpg",desc:"Aventurë dhe miqësi."},
+{title:"Monte Kristo",author:"Dumas",img:"https://covers.openlibrary.org/b/id/8235127-L.jpg",desc:"Hakmarrje epike."},
+{title:"Robinson Crusoe",author:"Defoe",img:"https://covers.openlibrary.org/b/id/8235128-L.jpg",desc:"Mbijetesë."},
+{title:"Gulliver",author:"Swift",img:"https://covers.openlibrary.org/b/id/8235129-L.jpg",desc:"Udhëtime fantastike."},
+{title:"Pride and Prejudice",author:"Jane Austen",img:"https://covers.openlibrary.org/b/id/8235130-L.jpg",desc:"Dashuri klasike."},
+{title:"Great Gatsby",author:"Fitzgerald",img:"https://covers.openlibrary.org/b/id/8228691-L.jpg",desc:"Jetë luksoze."},
+{title:"Moby Dick",author:"Melville",img:"https://covers.openlibrary.org/b/id/8235131-L.jpg",desc:"Gjueti balene."},
+{title:"Les Miserables",author:"Victor Hugo",img:"https://covers.openlibrary.org/b/id/8235132-L.jpg",desc:"Drejtësi dhe shoqëri."}
+];
+
+// 📦 ELEMENTET
+const container = document.getElementById("books");
+const detail = document.getElementById("detail");
+const dImg = document.getElementById("dImg");
+const dTitle = document.getElementById("dTitle");
+const dAuthor = document.getElementById("dAuthor");
+const dDesc = document.getElementById("dDesc");
+
+// 📚 LOAD
+function loadBooks(){
+  container.innerHTML="";
+  books.forEach(b=>{
+    container.innerHTML+=`
+    <div class="book" onclick="showDetail('${b.title}')">
+      <img src="${b.img}">
+      <h3>${b.title}</h3>
+      <p>${b.author}</p>
+    </div>`;
+  });
+}
+
+// 📖 DETAIL
+function showDetail(title){
+  const b = books.find(x=>x.title===title);
+  container.style.display="none";
+  detail.style.display="block";
+
+  dImg.src=b.img;
+  dTitle.innerText=b.title;
+  dAuthor.innerText=b.author;
+  dDesc.innerText=b.desc;
+}
+
+// 🔙 BACK
+function goBack(){
+  container.style.display="grid";
+  detail.style.display="none";
+}
+
+// 🔍 SEARCH
+function searchBooks(){
+  let val=document.getElementById("search").value.toLowerCase();
+  let items=document.getElementsByClassName("book");
+
+  for(let i=0;i<items.length;i++){
+    let t=items[i].innerText.toLowerCase();
+    items[i].style.display = t.includes(val) ? "block":"none";
+  }
+}
+
+// START
+loadBooks();
+
+</script>
+
+</body>
+</html>
